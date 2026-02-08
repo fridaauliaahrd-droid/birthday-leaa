@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Alleaa!</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(#ffd1dc,#ffb6c1);
+  overflow:hidden;
+}
+
+.center{
+  width:100%;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+}
+
+h1,h2,p{
+  color:white;
+  margin:10px;
+}
+
+button{
+  padding:10px 20px;
+  border:none;
+  border-radius:10px;
+  background:white;
+  color:#ff69b4;
+  font-size:16px;
+  cursor:pointer;
+}
+
+#gameArea{
+  width:100%;
+  height:60vh;
+  position:relative;
+  overflow:hidden;
+}
+
+.balloon{
+  position:absolute;
+  width:50px;
+  height:70px;
+  border-radius:50%;
+  animation:float 5s linear;
+  cursor:pointer;
+}
+
+@keyframes float{
+  from{transform:translateY(100vh);}
+  to{transform:translateY(-120px);}
+}
+
+.emoji{
+  position:absolute;
+  font-size:24px;
+  animation:rise 1s forwards;
+  pointer-events:none;
+}
+
+@keyframes rise{
+  0%{opacity:1; transform:translateY(0);}
+  100%{opacity:0; transform:translateY(-50px);}
+}
+
+#scoreText{
+  position:absolute;
+  top:50%;
+  right:10px;
+  transform:rotate(-10deg);
+  font-size:28px;
+  font-weight:bold;
+  color:white;
+  display:none;
+  text-shadow: 2px 2px 4px #000;
+}
+
+#message{
+  display:none;
+}
+
+#footerText{
+  color:white;
+  margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<!-- HALAMAN AWAL -->
+<div id="intro" class="center">
+  <h2>hallooww alleaa ayoo</h2>
+  <h1>mainkan game ini sampai score 20!</h1>
+  <button onclick="startGame()">mulai game</button>
+</div>
+
+<!-- GAME -->
+<div id="game" class="center" style="display:none;">
+  <h2 id="score">score: 0</h2>
+  <div id="gameArea"></div>
+  <div id="scoreText">semangatt leho dikit lagii</div>
+  <div id="footerText">ahayy menua ahaayy</div>
+</div>
+
+<!-- UCAPAN -->
+<div id="message" class="center">
+  <h1>happy birthday alleaa! 🎉</h1>
+  <p>
+    leaa, cieee temen smp aku ini udah menuaa ajaa wkwk happy sweet seventeen yaa, makasii udah nemenin aku semasa smp ngerangkai momen indah barengg yg pastinya gabisa di lupain.</p>
+    <p>walau kita udah lama ga ketemu, aku pengen banget bisa main bareng lagi yaa kapan kapan.
+    semoga di umur 17 tahun ini kamu jadi anak yg lebih mandiri, bisa di andalkan, patuh pada orang tua pastinyaa, dan terakhirr maap yaa gabisa kasih apa apa cuman ginii ajaa tapi special buat leaaww ahahahayyy bye byeee🥰🥰🫰🏻
+  </p>
+</div>
+
+<!-- AUDIO -->
+<audio id="music" src="https://www.orangefreesounds.com/wp-content/uploads/2016/08/Happy-birthday-instrumental.mp3" loop></audio>
+<audio id="pop" src="https://www.soundjay.com/button/sounds/button-16.mp3"></audio>
+
+<script>
+let score = 0;
+let interval;
+const emojis = ["🎉","💖","🎈","✨","🥳","🍰"];
+
+function startGame(){
+  document.getElementById("intro").style.display="none";
+  document.getElementById("game").style.display="flex";
+  document.getElementById("music").play();
+  interval = setInterval(makeBalloon,800);
+}
+
+function makeBalloon(){
+  const b = document.createElement("div");
+  b.className = "balloon";
+
+  // posisin balon supaya ga nabrak pinggir
+  const maxLeft = document.getElementById("gameArea").offsetWidth - 50; // width balon
+  b.style.left = Math.random() * maxLeft + "px";
+
+  b.style.background = `hsl(${Math.random()*360},100%,75%)`;
+
+  b.onclick = () => {
+    score++;
+    document.getElementById("score").innerText = "score: " + score;
+    document.getElementById("pop").play();
+
+    // emoji muncul tepat di tengah balon
+    const emoji = document.createElement("div");
+    emoji.className = "emoji";
+    const centerX = b.offsetLeft + b.offsetWidth/2 - 12;
+    const centerY = b.offsetTop + b.offsetHeight/2 - 12;
+    emoji.style.left = centerX + "px";
+    emoji.style.top = centerY + "px";
+    emoji.innerText = emojis[Math.floor(Math.random()*emojis.length)];
+    document.getElementById("gameArea").appendChild(emoji);
+    setTimeout(()=>emoji.remove(),1000);
+
+    b.remove();
+
+    // score 10 -> muncul tulisan miring di kanan selama 3 detik
+    if(score === 10){
+      const text = document.getElementById("scoreText");
+      text.style.display = "block";
+      setTimeout(()=>text.style.display = "none",3000);
+    }
+
+    // score 20 -> selesai game
+    if(score >= 20){
+      finishGame();
+    }
+  };
+
+  document.getElementById("gameArea").appendChild(b);
+  setTimeout(()=>b.remove(),5000);
+}
+
+function finishGame(){
+  clearInterval(interval);
+  document.getElementById("game").style.display="none";
+  document.getElementById("message").style.display="flex";
+}
+</script>
+
+</body>
+</html>
